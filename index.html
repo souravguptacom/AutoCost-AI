@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AutoCost AI</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+button { padding: 10px; margin: 5px; }
+.card { border:1px solid #ccc; padding:15px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<h1>AutoCost AI Dashboard</h1>
+
+<button onclick="run()">Run AI Analysis</button>
+
+<div id="output"></div>
+
+<script>
+async function run(){
+    try {
+        let res = await fetch("http://127.0.0.1:8000/analyze");
+        let data = await res.json();
+
+        let html = "<h3>Total Loss: ₹" + data.total_loss + "</h3>";
+
+        data.issues.forEach(i=>{
+            html += "<div class='card'>" + i.type + "</div>";
+        });
+
+        html += "<button onclick='approve()'>Approve Action</button>";
+
+        document.getElementById("output").innerHTML = html;
+    } catch (err) {
+        console.error(err);
+        alert("Error running analysis");
+    }
+}
+
+async function approve(){
+    try {
+        let res = await fetch("http://127.0.0.1:8000/approve", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+
+        let data = await res.json();
+        alert(data.status);
+
+    } catch (err) {
+        console.error(err);
+        alert("Approve action failed");
+    }
+}
+</script>
+</body>
+</html>
